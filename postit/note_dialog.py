@@ -1,8 +1,9 @@
 """The note dialog: a text area, with Settings, Append, Save and Cancel below it.
 
-The window decoration draws its own frame around the whole window, so the
-dialog adds no border of its own — the content sits directly on the QDialog
-with one level of padding, nothing more.
+windowchrome draws the title bar and the 2px border round the whole window
+(`../windowchrome/README.md` §13), so the dialog adds no border of its own —
+the content sits directly on the QDialog with one level of padding, nothing
+more.
 """
 
 from __future__ import annotations
@@ -14,19 +15,18 @@ from PyQt6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
-    QMessageBox,
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
-from windowchrome import apply_scrollbars
+from windowchrome import apply_frame, apply_scrollbars
 
-from . import APP_NAME
+from . import APP_NAME, messages
 from .config import load_settings, problem
 from .note import latest_note, read_note
 from .settings_dialog import SettingsDialog
-from .style import BUTTON_STYLE, field_background, field_border
+from .style import BUTTON_STYLE, SCROLLBAR_HANDLE, field_background, field_border
 
 # The note is set larger than the UI around it, and in the desktop's fixed-width
 # face. Monospace faces read a shade smaller than a proportional one at the same
@@ -57,7 +57,6 @@ class NoteDialog(QDialog):
         self.setWindowTitle(APP_NAME)
         # The existing note Append opened, or None while this is a new note.
         self._note_path: str | None = None
-        self.resize(DIALOG_WIDTH, DIALOG_HEIGHT)
 
         # The note is set large and in the desktop's own fixed-width face, asked
         # for through QFontDatabase rather than named here, so it follows
@@ -79,8 +78,9 @@ class NoteDialog(QDialog):
         # children, so the edit itself keeps its native rendering — and handed
         # the field's background, since that is not the palette's Base the
         # library would otherwise assume and the groove would read as a darker
-        # stripe against the field. See `../windowchrome/README.md` §9.
-        apply_scrollbars(self._text_edit, background)
+        # stripe against the field. The handle is pinned to the GTK theme's
+        # gray, as in the other apps. See `../windowchrome/README.md` §9.
+        apply_scrollbars(self._text_edit, background, SCROLLBAR_HANDLE)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
@@ -115,6 +115,14 @@ class NoteDialog(QDialog):
         layout.setSpacing(10)
         layout.addWidget(self._text_edit)
         layout.addLayout(button_row)
+
+        # windowchrome's title bar and border in place of the system's, which on
+        # a dark desktop is as dark as the window and sets nothing apart. This
+        # dialog is the app's main window, so it keeps minimize and maximize
+        # where a dialog would get only close. The bar is inside the window, so
+        # it is added to the height: the note keeps the room it had.
+        frame = apply_frame(self, minimize=True, maximize=True)
+        self.resize(DIALOG_WIDTH, DIALOG_HEIGHT + frame.title_bar.height())
 
         self._text_edit.textChanged.connect(self._validate)
         self._validate()
@@ -163,13 +171,13 @@ class NoteDialog(QDialog):
         name = os.path.basename(path)
 
         if self._text_edit.toPlainText().strip():
-            answer = QMessageBox.question(
+            answer = messages.question(
                 self,
                 f"{APP_NAME} — append",
                 f"Replace what you've typed here with {name}?\n\n"
                 "The text typed so far will be discarded.",
             )
-            if answer != QMessageBox.StandardButton.Yes:
+            if answer != messages.Button.Yes:
                 self._text_edit.setFocus()
                 return
 
@@ -191,7 +199,7 @@ class NoteDialog(QDialog):
 
     def _append_failed(self, what: str, message: str) -> None:
         """Explain why Append opened nothing; the note being typed is untouched."""
-        QMessageBox.warning(self, f"{APP_NAME} — {what}", message)
+        messages.warning(self, f"{APP_NAME} — {what}", message)
         self._text_edit.setFocus()
 
     def note_path(self) -> str | None:

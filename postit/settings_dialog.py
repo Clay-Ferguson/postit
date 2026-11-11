@@ -24,13 +24,13 @@ from PyQt6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
-    QMessageBox,
     QPushButton,
     QVBoxLayout,
     QWidget,
 )
+from windowchrome import apply_frame
 
-from . import APP_NAME, UI_POINT_SIZE
+from . import APP_NAME, UI_POINT_SIZE, messages
 from .config import (
     BUNDLED_TEMPLATE,
     CONFIG_PATH,
@@ -115,6 +115,9 @@ class SettingsDialog(QDialog):
         self._layout.addWidget(buttons)
 
         self._validate()
+        # windowchrome's title bar and border (`../windowchrome/README.md` §13);
+        # a dialog, so close only.
+        apply_frame(self)
 
     # -- construction ------------------------------------------------------
 
@@ -201,7 +204,7 @@ class SettingsDialog(QDialog):
         try:
             save_settings(settings)
         except OSError as exc:
-            QMessageBox.warning(
+            messages.warning(
                 self, f"{APP_NAME} — could not save settings", f"{CONFIG_PATH}\n\n{exc}"
             )
             return

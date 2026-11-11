@@ -63,6 +63,15 @@ When running from the folder, the first launch takes a couple of seconds longer 
 
 The dialog is a text area with **Settings** and **Append** at the bottom left and **Save** and **Cancel** at the bottom right.
 
+Across the top is Postit's own navy title bar:
+
+- **Drag the title bar** to move the window, and **double-click** it to maximize or restore.
+- **Drag any edge or corner** to resize.
+- The buttons at the right minimize, maximize and close the note box. Closing it is the same as **Cancel**.
+- The **Settings** window and Postit's messages are dialogs, so they have a close button only.
+- To reach GNOME's window menu — for **Always on Top**, say — press **Alt+Space**. Right-clicking the title bar doesn't open it.
+- The folder and file pickers behind **Browse…** are your desktop's own, and keep its usual title bar.
+
 Type anything you like — it's a plain text box, so multiple lines, blank lines, indentation and pasted text all work. Notes are saved as markdown, so if you write markdown (a `- ` list, a `**bold**` word, a `# heading`) it will render as markdown wherever you read your notes later. If you don't, it's just text.
 
 **Enter always inserts a newline.** There's no keyboard shortcut for saving, deliberately — in a note box, Enter needs to mean "new line" every single time, without you having to think about it.

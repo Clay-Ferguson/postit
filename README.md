@@ -26,7 +26,7 @@ Settings comes back on its own whenever the configuration stops being usable: th
 
 ### The `windowchrome` sibling project
 
-Postit's wide scroll bar comes from **[windowchrome](https://github.com/Clay-Ferguson/windowchrome)**, a small reusable PyQt6 library kept in its own repository so several apps can share the same look. It is **not on PyPI**: `pyproject.toml` resolves it by path, from a directory sitting *beside* this one.
+Postit's title bar and window border, and its wide scroll bar, come from **[windowchrome](https://github.com/Clay-Ferguson/windowchrome)**, a small reusable PyQt6 library kept in its own repository so several apps can share the same look. It is **not on PyPI**: `pyproject.toml` resolves it by path, from a directory sitting *beside* this one.
 
 ```bash
 cd ..                      # the directory holding Postit/
@@ -81,7 +81,7 @@ The package is the only way to install Postit. To run it from this checkout inst
 
 ## The dialog
 
-A text area and four buttons.
+A text area and four buttons, under a navy title bar drawn by `windowchrome` in place of the system's (which, on a dark GNOME desktop, is as dark as the window). Drag the bar to move the window, double-click it to maximize or restore, and drag any edge or corner to resize. The note box has minimize, maximize and close buttons; Settings and the message boxes, being dialogs, have close only. GNOME's window menu (Always on Top and the rest) is on **Alt+Space** rather than a right-click of the bar. The file pickers behind Browse… are GNOME's own and keep the system title bar.
 
 | Action | Result |
 |---|---|
@@ -150,7 +150,8 @@ There is deliberately no automated test suite; `./lint.sh` must stay clean. `ruf
 | `postit/config.py` | The config file: load, save, and the one validity rule. No Qt — runs headless. |
 | `postit/note_dialog.py` | `NoteDialog`: the text area and its buttons. |
 | `postit/settings_dialog.py` | `SettingsDialog`: the notes folder and template, with Browse… buttons. |
-| `postit/style.py` | The shared look: button style and the theme-derived field colors. |
+| `postit/messages.py` | Message boxes in `windowchrome`'s frame: drop-in replacements for the static `QMessageBox` calls. |
+| `postit/style.py` | The shared look: button style, scroll-bar handle color, and the theme-derived field colors. |
 | `postit/data/` | `note-template.md` (the bundled template described above) and `postit.png` (the window icon). |
 | `build.sh` | Runs `build-deb.sh`, then offers to `sudo apt install` the result. |
 | `packaging/build-deb.sh` | Builds the `.deb` into `dist/`. |

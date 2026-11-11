@@ -12,9 +12,9 @@ import sys
 import traceback
 
 from PyQt6.QtGui import QIcon
-from PyQt6.QtWidgets import QApplication, QDialog, QMessageBox
+from PyQt6.QtWidgets import QApplication, QDialog
 
-from . import APP_NAME
+from . import APP_NAME, messages
 from .config import CONFIG_PATH, DATA_DIR, Settings, load_settings, problem
 from .note import TemplateNotFound, rewrite_note, write_note
 from .note_dialog import NoteDialog
@@ -69,7 +69,7 @@ def _report_unhandled(kind, value, trace) -> None:
     # The tail of the traceback, where the failing line is: a desktop launch
     # has no terminal for the stderr copy above to reach.
     tail = "\n".join(text.rstrip().splitlines()[-TRACEBACK_LINES:])
-    QMessageBox.critical(
+    messages.critical(
         None,
         f"{APP_NAME} — internal error",
         f"Something went wrong inside {APP_NAME}. The note should still be "
@@ -81,7 +81,7 @@ def _save_failed(message: str) -> int:
     """Report a note that could not be written, and the exit status for it."""
     # The dialog is gone by now, so a bare stderr message would vanish with it
     # when launched from the icon; report it where it can be seen.
-    QMessageBox.critical(None, f"{APP_NAME} — could not save", message)
+    messages.critical(None, f"{APP_NAME} — could not save", message)
     print(f"Error: {message}", file=sys.stderr)
     return 1
 

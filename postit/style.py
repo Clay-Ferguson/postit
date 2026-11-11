@@ -1,4 +1,5 @@
-"""The app's shared look: the button style and the note field's colors.
+"""The app's shared look: the button style, the scroll-bar handle and the note
+field's colors.
 
 Anything used by more than one module lives here, so the Settings dialog never
 has to import the note dialog just for a style. Styling only one module needs
@@ -13,6 +14,11 @@ from PyQt6.QtWidgets import QApplication
 from . import UI_POINT_SIZE
 
 BUTTON_STYLE = f"QPushButton {{ font-size: {UI_POINT_SIZE}pt; padding: 8px 20px; }}"
+
+# The scroll bars' handle, pinned to the gray the GTK theme's own scroll bars
+# use, so the note's bar matches the GTK apps beside it and Start Menu's. Its
+# thickness is windowchrome's (README §9).
+SCROLLBAR_HANDLE = "#777777"
 
 
 def field_background() -> QColor:
