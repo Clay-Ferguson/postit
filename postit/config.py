@@ -30,7 +30,7 @@ DATA_DIR = os.path.join(os.path.dirname(os.path.realpath(__file__)), "data")
 # chosen: an empty template field means the note is saved as typed.
 BUNDLED_TEMPLATE = os.path.join(DATA_DIR, "note-template.md")
 
-HEADER = "# Postit configuration. Edit here or from the Settings button.\n"
+HEADER = "# Postit configuration. Edit here or under Options > Settings.\n"
 
 
 class Settings(NamedTuple):

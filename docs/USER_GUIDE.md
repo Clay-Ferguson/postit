@@ -16,7 +16,7 @@ The easiest way is the Debian package. If you have a `postit_…_all.deb` file, 
 sudo apt install ./postit_0.1.0_all.deb
 ```
 
-`apt` fetches everything Postit needs along with it. To build the package yourself, run `./build.sh` in the Postit folder; the file lands in `dist/`, and the script offers to install it for you.
+`apt` fetches everything Postit needs along with it. To build the package yourself, put a copy of [windowchrome](https://github.com/Clay-Ferguson/windowchrome) in a folder beside the Postit folder, then run `./build.sh` in the Postit folder; the file lands in `dist/`, and the script offers to install it for you.
 
 Afterwards, "Postit" appears in your application launcher. Search for it in Activities, then right-click the icon and pin it to your dock — the whole point of the app is being one click away.
 
@@ -24,7 +24,7 @@ To remove it, run `sudo apt remove postit`. Your notes and your settings are unt
 
 ### Running from the Postit folder instead
 
-The package is the only way to install Postit. If you'd rather run it straight from its folder — to work on it, say — there's nothing to install: you just need Python 3.11 or newer and [uv](https://docs.astral.sh/uv/). If you don't have `uv`:
+The package is the only way to install Postit. If you'd rather run it straight from its folder — to work on it, say — there's nothing to install: you just need Python 3.11 or newer, [uv](https://docs.astral.sh/uv/), and the same copy of windowchrome beside the Postit folder. The [Developer Guide](DEVELOPER_GUIDE.md#getting-started) has the details. If you don't have `uv`:
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -45,6 +45,8 @@ The first time you open Postit, it shows its **Settings** window instead of the 
 1. **Notes folder** — where your notes go. Click **Browse…** to pick one. The folder chooser has a button for creating a new folder, if you want a fresh one.
 2. **Note template** *(optional)* — a file each note is built from. Leave it empty and each note holds just what you typed. To use the template that comes with Postit, click **Browse…**; the chooser opens right on it (see [Customizing the Template](#customizing-the-template)).
 
+You can also type a path into either field, and `~` stands for your home folder.
+
 **Save** stays greyed out until the notes folder exists (and the template, if you entered one), and a line under the fields tells you what's still missing. Click **Save** and the note box opens, ready for your first note.
 
 Postit won't ask again unless one of those stops working. If you later move or delete your notes folder, for example, Settings reappears the next time you launch.
@@ -61,7 +63,7 @@ When running from the folder, the first launch takes a couple of seconds longer 
 
 ## Writing a Note
 
-The dialog is a text area with **Settings** and **Append** at the bottom left and **Save** and **Cancel** at the bottom right.
+The dialog is a text area with **Append** at the bottom left and **Save** and **Cancel** at the bottom right.
 
 Across the top is Postit's own navy title bar:
 
@@ -71,6 +73,12 @@ Across the top is Postit's own navy title bar:
 - The **Settings** window and Postit's messages are dialogs, so they have a close button only.
 - To reach GNOME's window menu — for **Always on Top**, say — press **Alt+Space**. Right-clicking the title bar doesn't open it.
 - The folder and file pickers behind **Browse…** are your desktop's own, and keep its usual title bar.
+
+Below the title bar is the menu bar:
+
+- **File ▸ Exit** closes Postit without saving, the same as **Cancel**.
+- **Options ▸ Settings** changes where notes go and which template they use (see [Changing Settings](#changing-settings)).
+- **Options ▸ User Guide** opens this guide in a window of its own. You can keep typing your note while it's open, and it closes along with the note box.
 
 Type anything you like — it's a plain text box, so multiple lines, blank lines, indentation and pasted text all work. Notes are saved as markdown, so if you write markdown (a `- ` list, a `**bold**` word, a `# heading`) it will render as markdown wherever you read your notes later. If you don't, it's just text.
 
@@ -84,7 +92,7 @@ Click **Save**. The note is written and the dialog closes. Nothing else happens 
 
 ### Cancelling
 
-Click **Cancel**, or press `Esc`. The dialog closes and nothing is written — no file is created. There is no "are you sure?" prompt, so anything you'd typed is gone.
+Click **Cancel**, press `Esc`, or choose **File ▸ Exit**. The dialog closes and nothing is written — no file is created. There is no "are you sure?" prompt, so anything you'd typed is gone.
 
 ## Adding to Your Last Note
 
@@ -98,16 +106,16 @@ Remembered something that belongs with the note you just wrote? Click **Append**
 
 ## Changing Settings
 
-Click **Settings** in the note box to change the notes folder or the template at any time. Whatever you've typed stays put while you do:
+Choose **Options ▸ Settings** in the note box to change the notes folder or the template at any time. Whatever you've typed stays put while you do:
 
 - **Save** — the change applies straight away, including to the note you're writing now.
 - **Cancel** — you're back at your note with nothing changed.
 
-The settings are stored in `~/.config/postit/postit-config.yaml`, a small text file you can also edit by hand.
+The settings are stored in `~/.config/postit/postit-config.yaml`, a small text file you can also edit by hand. If an edit leaves it unreadable, Settings opens the next time you launch and tells you so; saving there replaces the file.
 
 ## What Gets Saved
 
-Say it's 1:05 PM on August 21st, 2026, and you type:
+Say you've chosen the template shown under [Customizing the Template](#customizing-the-template), it's 1:05 PM on August 21st, 2026, and you type:
 
 ```
 Call the dentist about rescheduling
@@ -128,11 +136,11 @@ Call the dentist about rescheduling
 Ask about the Thursday slot
 ```
 
-The block between the `---` lines is YAML frontmatter — metadata that markdown tools read and usually don't display. The `p3`/`todo` tags and the `due`/`start` times are there so notes show up as tasks in tools that look for them.
+The block between the `---` lines is YAML frontmatter — metadata that markdown tools read and usually don't display. The `p3`/`todo` tags and the `due`/`start` times are there so notes show up as tasks in tools that look for them. Without a template, the file holds only the two lines you typed.
 
 ### Filenames
 
-`YYYY-MM-DD--HH-MM-SS.md`, using a 24-hour clock. There are no spaces or colons in the name, so the files sort into chronological order in any file manager and are easy to type at a terminal.
+`YYYY-MM-DD--HH-MM-SS-AM.md` (or `-PM`), using a 12-hour clock. There are no slashes, spaces or colons in the name, so it's easy to type at a terminal. The files sort by date in any file manager, but not by time within one day, because of the 12-hour clock.
 
 Save two notes within the same second and the second one becomes `2026-08-21--01-05-07-PM-2.md`. Your first note is never overwritten.
 
@@ -142,7 +150,9 @@ The filename uses `2026-08-21` because it sorts correctly by date. The `due:` an
 
 ## Customizing the Template
 
-If you choose a template file in Settings, every note is built from it; without one, a note is just what you typed. Postit comes with one, `note-template.md`, which looks like this. It's in `/usr/lib/postit/postit/data/` if you installed the package, or in `postit/data/` inside the Postit folder if you run from source.
+If you choose a template file in Settings, every note is built from it; without one, a note is just what you typed. Postit comes with one, `note-template.md`, which holds just `{content}`, so it changes nothing until you make your own version of it. It's in `/usr/lib/postit/postit/data/` if you installed the package, or in `postit/data/` inside the Postit folder if you run from source.
+
+A template that adds tags and dates looks like this:
 
 ```markdown
 ---
@@ -178,11 +188,12 @@ A couple of things worth knowing:
 
 Postit tells you with an error dialog rather than failing silently. The things that can go wrong:
 
-- **The notes folder or chosen template no longer exists** — it was moved, renamed or deleted while the note box was open. The note you'd typed is not recovered, so re-type it. The next time you launch, Postit opens Settings so you can choose again.
-- **A permissions error** — Postit couldn't write into the notes folder. Click **Settings** and choose a folder you own.
+- **The notes folder or chosen template no longer exists** — it was moved, renamed or deleted while the note box was open. The note box stays open with your text in it: open **Options ▸ Settings**, choose again, and then click **Save**.
+- **"The template is not UTF-8 text"** — the template file was saved in a different text encoding. Your note stays open here too: save the template as UTF-8, or choose another one under **Options ▸ Settings**, and then click **Save**.
+- **A permissions error** — Postit couldn't write into the notes folder. Open **Options ▸ Settings** and choose a folder you own.
 - **"Could not save settings"** (from the Settings window) — Postit couldn't write `~/.config/postit/postit-config.yaml`. The window stays open so nothing you entered is lost; check that the `.config` folder in your home folder is writable.
 - **"No note to append to"** — **Append** found no `.md` files in your notes folder. Write a note first.
 - **"This system does not record when files were created"** — **Append** relies on the creation time your filesystem keeps for each file. Most do (ext4, btrfs, xfs), but some network and older filesystems don't, and there **Append** can't work.
 - **"Postit — internal error"** — a bug in Postit itself. The note box stays open with your text in it, so you can still save it; the details in the message are what to include if you report the bug.
 
-In every case nothing was written, so there's no half-saved file to clean up.
+A new note that couldn't be saved leaves no half-written file behind. A note you opened with **Append** is different: if saving it fails partway, because the disk is full for example, the file can be left cut short. The whole text is still in the note box, so don't close it. Fix the problem, then click **Save** again.

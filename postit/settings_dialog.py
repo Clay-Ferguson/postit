@@ -7,7 +7,7 @@ fields says what is still wrong, so the dialog explains itself when it opens
 unasked on a first run.
 
 Saving writes the config file and nothing else. `__main__` reads the file again
-when the note is saved, so a change made from the note dialog's Settings button
+when the note is saved, so a change made from the note dialog's Options menu
 applies to that note with nothing to hand back.
 """
 

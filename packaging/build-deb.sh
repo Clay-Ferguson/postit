@@ -19,6 +19,9 @@
 #                                                (the bundled note template
 #                                                and the window icon)
 #   /usr/lib/postit/windowchrome/                copy of ../windowchrome
+#   /usr/lib/postit/docs/                        USER_GUIDE.md, which the app shows
+#                                                (help.DOCS_DIR), its images, and
+#                                                DEVELOPER_GUIDE.md, which it links to
 #   /usr/share/applications/postit.desktop       menu entry
 #   /usr/share/icons/hicolor/*/apps/postit.png   themed icon, every size
 #
@@ -91,6 +94,7 @@ copy_tree() {
 
 copy_tree "$ROOT/postit" "$LIB/postit"
 copy_tree "$WINDOWCHROME" "$LIB/windowchrome"
+copy_tree "$ROOT/docs" "$LIB/docs"
 
 install -m 644 "$ROOT/LICENSE.md" "$STAGE/usr/share/doc/$PACKAGE/copyright"
 
@@ -131,13 +135,15 @@ chmod 644 "$STAGE/usr/share/applications/postit.desktop"
 # staged tree is checked before it is packed, with the launcher's own
 # interpreter (/usr/bin/python3, not whichever python3 is first on PATH, which
 # in an activated venv or a pyenv/conda/uv shell has no python3-yaml) and its
-# flags (-I) plus -B so nothing is written into the stage. Three checks, the first
-# two needing nothing but Python and PyYAML, so they run on a build machine
+# flags (-I) plus -B so nothing is written into the stage. Four checks, the first
+# three needing nothing but Python and PyYAML, so they run on a build machine
 # with no Qt:
 #
 #   - every import inside the staged packages names a file that was staged;
 #   - the data files are there, and the bundled template renders with all
 #     three placeholders substituted;
+#   - the User Guide is there, and every relative link in docs/ names a file
+#     that was staged;
 #   - the modules import: all of them where /usr/bin/python3 has PyQt6, and
 #     otherwise the Qt-free ones (note, config).
 [ -x /usr/bin/python3 ] || die "/usr/bin/python3 not found; it is needed to check the staged files (apt install python3)."
@@ -146,6 +152,7 @@ import ast
 import datetime
 import importlib
 import pathlib
+import re
 import sys
 
 lib = pathlib.Path(sys.argv[1])
@@ -182,6 +189,15 @@ for name in ("note-template.md", "postit.png"):
     if not (data / name).is_file():
         problems.append(f"postit/data/{name} is missing (config/__main__ read it)")
 
+for doc in sorted((lib / "docs").rglob("*.md")):
+    for target in re.findall(r"\]\(([^)\s]+)", doc.read_text(encoding="utf-8")):
+        if re.match(r"[a-z]+:|#", target):
+            continue
+        if not (doc.parent / target.split("#")[0]).exists():
+            problems.append(f"{doc.relative_to(lib)}: link to {target}")
+if not (lib / "docs" / "USER_GUIDE.md").is_file():
+    problems.append("docs/USER_GUIDE.md is missing (help.DOCS_DIR opens it)")
+
 from postit import note
 
 template = data / "note-template.md"
@@ -208,7 +224,7 @@ for name in sorted(modules):
 if problems:
     print("\n".join(problems), file=sys.stderr)
     sys.exit(1)
-print(f"Smoke test passed: imports resolve, the template renders, {scope} import.")
+print(f"Smoke test passed: imports resolve, the template renders, doc links resolve, {scope} import.")
 PY
 
 # -- package metadata --------------------------------------------------------

@@ -7,6 +7,7 @@ template and timestamp rules can be exercised without a display attached.
 
 from __future__ import annotations
 
+import contextlib
 import datetime as dt
 import itertools
 import os
@@ -16,7 +17,7 @@ from .birthtime import birth_time_ns
 
 # The filename timestamp is shell-friendly: no slashes, no spaces, no colons.
 # Its time is 12-hour with a trailing `-AM`/`-PM`, e.g.
-# `note-2026-08-21--01-05-07-PM.md`. The date and time written *into* the note
+# `2026-08-21--01-05-07-PM.md`. The date and time written *into* the note
 # are a different, more readable pair of formats (see `format_date`/
 # `format_time`) — they're what the Timex Extension reads, so they must keep
 # their slashes and AM/PM.
@@ -29,7 +30,7 @@ CONTENT_PLACEHOLDER = "{content}"
 
 
 class TemplateNotFound(Exception):
-    """The note template file is missing or unreadable."""
+    """The note template file is missing, unreadable, or not UTF-8 text."""
 
 
 def format_date(when: dt.datetime) -> str:
@@ -82,6 +83,10 @@ def read_template(template_path: str) -> str:
             return handle.read()
     except OSError as exc:
         raise TemplateNotFound(f"Template not found: {template_path}\n\n{exc}") from exc
+    except UnicodeDecodeError as exc:
+        raise TemplateNotFound(
+            f"The template is not UTF-8 text: {template_path}\n\n{exc}"
+        ) from exc
 
 
 def candidate_paths(notes_dir: str, when: dt.datetime) -> Iterator[str]:
@@ -109,7 +114,10 @@ def write_note(
     so checking that a name is free and taking it are one step, and a note can
     never land on top of another, even one written in the same instant.
 
-    Raises TemplateNotFound if the template is missing, or OSError if the file
+    A file that could not be written in full is removed again: the note is still
+    in the dialog, so saving it once more would leave the partial one beside it.
+
+    Raises TemplateNotFound if the template can't be used, or OSError if the file
     can't be written.
     """
     when = when or dt.datetime.now()
@@ -120,10 +128,16 @@ def write_note(
 
     for path in candidate_paths(notes_dir, when):
         try:
-            with open(path, "x", encoding="utf-8") as handle:
-                handle.write(body)
+            handle = open(path, "x", encoding="utf-8")
         except FileExistsError:
             continue
+        try:
+            with handle:
+                handle.write(body)
+        except BaseException:
+            with contextlib.suppress(OSError):
+                os.unlink(path)
+            raise
         return path
     raise AssertionError("unreachable: candidate_paths() never ends")
 

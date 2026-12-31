@@ -15,8 +15,7 @@ from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import QApplication, QDialog
 
 from . import APP_NAME, messages
-from .config import CONFIG_PATH, DATA_DIR, Settings, load_settings, problem
-from .note import TemplateNotFound, rewrite_note, write_note
+from .config import DATA_DIR, Settings, load_settings, problem
 from .note_dialog import NoteDialog
 from .settings_dialog import SettingsDialog
 
@@ -55,7 +54,7 @@ def _report_unhandled(kind, value, trace) -> None:
     """Show an exception that escaped a slot, instead of dying of it.
 
     PyQt6 aborts the whole process when a Python exception leaves a slot and
-    no `sys.excepthook` has been installed — a bug behind the Settings or a
+    no `sys.excepthook` has been installed — a bug behind a menu item or a
     Browse… button would close Postit outright and take the typed note with
     it, with nothing to show for it when launched from a desktop icon. With a
     hook installed PyQt calls it instead and carries on, so the bug is
@@ -75,15 +74,6 @@ def _report_unhandled(kind, value, trace) -> None:
         f"Something went wrong inside {APP_NAME}. The note should still be "
         f"there to save.\n\n{tail}",
     )
-
-
-def _save_failed(message: str) -> int:
-    """Report a note that could not be written, and the exit status for it."""
-    # The dialog is gone by now, so a bare stderr message would vanish with it
-    # when launched from the icon; report it where it can be seen.
-    messages.critical(None, f"{APP_NAME} — could not save", message)
-    print(f"Error: {message}", file=sys.stderr)
-    return 1
 
 
 def main() -> int:
@@ -125,30 +115,8 @@ def main() -> int:
             print("Note cancelled - no file created.")
         return 0
 
-    # A note opened with Append goes back where it came from, as typed. The
-    # config plays no part: the path is already known, and the template was
-    # applied when the note was first written.
-    existing = dialog.note_path()
-    if existing:
-        try:
-            rewrite_note(existing, dialog.text())
-        except OSError as exc:
-            return _save_failed(str(exc))
-        print(f"Note saved to: {existing}")
-        return 0
-
-    # Read again rather than reusing what ensure_settings() returned: the
-    # Settings button may have changed either path while the note was typed.
-    settings, error = load_settings()
-    issue = error or problem(settings)
-    if issue:
-        return _save_failed(f"{CONFIG_PATH}\n\n{issue}")
-    try:
-        path = write_note(settings.notes_dir, settings.template, dialog.text())
-    except (TemplateNotFound, OSError) as exc:
-        return _save_failed(str(exc))
-
-    print(f"Note saved to: {path}")
+    # Accepted means already saved: the dialog closes only once the file is written.
+    print(f"Note saved to: {dialog.saved_path()}")
     return 0
 
 
