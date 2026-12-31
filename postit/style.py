@@ -10,10 +10,14 @@ from __future__ import annotations
 
 from PyQt6.QtGui import QColor, QPalette
 from PyQt6.QtWidgets import QApplication
+from windowchrome import BUTTON_PRIMARY, button_style
 
 from . import UI_POINT_SIZE
 
-BUTTON_STYLE = f"QPushButton {{ font-size: {UI_POINT_SIZE}pt; padding: 8px 20px; }}"
+# windowchrome's shared button look (README §16) at this app's text size. PRIMARY is
+# the main action of a window, such as Save.
+BUTTON_STYLE = button_style(point_size=UI_POINT_SIZE)
+PRIMARY_BUTTON_STYLE = button_style(BUTTON_PRIMARY, point_size=UI_POINT_SIZE)
 
 # The scroll bars' handle, pinned to the gray the GTK theme's own scroll bars
 # use, so the note's bar matches the GTK apps beside it and Start Menu's. Its

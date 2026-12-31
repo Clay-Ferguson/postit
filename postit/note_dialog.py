@@ -26,7 +26,13 @@ from . import APP_NAME, messages
 from .config import load_settings, problem
 from .note import latest_note, read_note
 from .settings_dialog import SettingsDialog
-from .style import BUTTON_STYLE, SCROLLBAR_HANDLE, field_background, field_border
+from .style import (
+    BUTTON_STYLE,
+    PRIMARY_BUTTON_STYLE,
+    SCROLLBAR_HANDLE,
+    field_background,
+    field_border,
+)
 
 # The note is set larger than the UI around it, and in the desktop's fixed-width
 # face. Monospace faces read a shade smaller than a proportional one at the same
@@ -87,6 +93,7 @@ class NoteDialog(QDialog):
         )
         buttons.setStyleSheet(BUTTON_STYLE)
         self._save_button = buttons.button(QDialogButtonBox.StandardButton.Save)
+        self._save_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 

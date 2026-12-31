@@ -10,7 +10,7 @@ beside a framed note dialog. These build the box, frame it, and run it.
 from __future__ import annotations
 
 from PyQt6.QtWidgets import QMessageBox, QWidget
-from windowchrome import apply_frame
+from windowchrome import apply_buttons, apply_frame
 
 Button = QMessageBox.StandardButton
 
@@ -25,6 +25,7 @@ def _show(
 ) -> Button:
     box = QMessageBox(icon, title, text, buttons, parent)
     box.setDefaultButton(default)
+    apply_buttons(box)
     apply_frame(box)
     return Button(box.exec())
 

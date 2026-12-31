@@ -40,7 +40,7 @@ from .config import (
     problem,
     save_settings,
 )
-from .style import BUTTON_STYLE
+from .style import BUTTON_STYLE, PRIMARY_BUTTON_STYLE
 
 # Wide enough for a typical home-folder path without scrolling the field.
 MIN_WIDTH = 640
@@ -110,6 +110,7 @@ class SettingsDialog(QDialog):
         )
         buttons.setStyleSheet(BUTTON_STYLE)
         self._save_button = buttons.button(QDialogButtonBox.StandardButton.Save)
+        self._save_button.setStyleSheet(PRIMARY_BUTTON_STYLE)
         buttons.accepted.connect(self._save)
         buttons.rejected.connect(self.reject)
         self._layout.addWidget(buttons)
