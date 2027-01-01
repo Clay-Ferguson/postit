@@ -1,5 +1,23 @@
 # Postit User Guide
 
+## Contents
+
+- [What Postit Is](#what-postit-is)
+- [Installing](#installing)
+  - [Running from the Postit folder instead](#running-from-the-postit-folder-instead)
+- [First Launch](#first-launch)
+- [Launching](#launching)
+- [Writing a Note](#writing-a-note)
+  - [Saving](#saving)
+  - [Cancelling](#cancelling)
+- [Adding to Your Last Note](#adding-to-your-last-note)
+- [Changing Settings](#changing-settings)
+- [What Gets Saved](#what-gets-saved)
+  - [Filenames](#filenames)
+  - [Why the dates inside look different from the filename](#why-the-dates-inside-look-different-from-the-filename)
+- [Customizing the Template](#customizing-the-template)
+- [When Something Goes Wrong](#when-something-goes-wrong)
+
 ## What Postit Is
 
 Postit is for the thought you need to get out of your head in the next five seconds — a phone number, a thing to look up later, a task you don't want to lose. You click the icon, a box appears, you type, you click **Save**, and it's gone from your screen and safely in a file.
