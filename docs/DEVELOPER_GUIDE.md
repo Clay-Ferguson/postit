@@ -91,7 +91,7 @@ Postit then behaves as on a first run and opens Settings.
 | `postit/help.py` | The User Guide window. |
 | `postit/settings_dialog.py` | `SettingsDialog`: the notes folder and template, with Browse… buttons. |
 | `postit/messages.py` | Message boxes in `windowchrome`'s frame: drop-in replacements for the static `QMessageBox` calls. |
-| `postit/style.py` | The look the dialogs share: button styles and scroll-bar handle color. Also the note's background color. |
+| `postit/style.py` | The look the dialogs share: button styles and scroll-bar handle color. |
 | `postit/data/` | `note-template.md` (the bundled template) and `postit.png` (the window icon). |
 | `docs/` | The User Guide with its screenshot, and this guide. The whole folder is shipped in the package, because the app shows the User Guide from there. |
 | `start.sh` | Runs the app from the checkout, through `uv`. |
@@ -259,7 +259,7 @@ Exit does the same as Cancel.
 ### The text area
 
 - **Font:** the desktop's fixed-width font, at `NOTE_POINT_SIZE`. It is asked for through `QFontDatabase.systemFont()`, not by name, since a named font may not be installed. Lines wrap at the edge, so there is no horizontal scroll bar.
-- **Colors:** `windowchrome.apply_text_fields()` sets the fill and the edge, here and on the Settings dialog's fields (section 15 of its README), so text fields look the same in every app. The one exception is the note's background: `field_background()` in `style.py` makes it darker than the shared fill on a dark theme, on purpose. The colors follow light and dark themes, and are computed when the dialog is built, because the theme isn't known before `QApplication` exists.
+- **Colors:** `windowchrome.apply_text_fields()` sets the fill and the edge, here and on the Settings dialog's fields (section 15 of its README), so text fields look the same in every app. On a dark theme it makes a multi-line field, such as the note, a little darker than a single-line one, on purpose. The background of the dialogs is shared too (section 18), and `apply_frame()` sets it. The colors follow light and dark themes, and are computed when the dialog is built, because the theme isn't known before `QApplication` exists.
 - **Scroll bar:** `windowchrome.apply_scrollbars()` draws it at twice the desktop's thickness (section 9 of its README). It is given the field's own background, or the groove would show as a darker stripe, and a handle color that matches the other apps.
 
 ### Buttons
