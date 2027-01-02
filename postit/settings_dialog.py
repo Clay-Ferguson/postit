@@ -28,7 +28,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from windowchrome import apply_frame
+from windowchrome import apply_frame, apply_text_fields
 
 from . import APP_NAME, UI_POINT_SIZE, messages
 from .config import (
@@ -63,8 +63,9 @@ class SettingsDialog(QDialog):
         super().__init__(parent)
         self.setWindowTitle(f"Settings — {APP_NAME}")
         self.setMinimumWidth(MIN_WIDTH)
-        # Set on the dialog so every label and field inherits it; the buttons
-        # get the same size through BUTTON_STYLE, as in the note dialog.
+        # Set on the dialog so every label inherits it; the fields are given it
+        # in `_add_path_row`, and the buttons get the same size through
+        # BUTTON_STYLE, as in the note dialog.
         font = self.font()
         font.setPointSize(UI_POINT_SIZE)
         self.setFont(font)
@@ -131,6 +132,12 @@ class SettingsDialog(QDialog):
         self._layout.addWidget(QLabel(label))
 
         edit = QLineEdit(value)
+        # windowchrome's shared field look: on a dark theme the native field is
+        # nearly the same color as the dialog and can hardly be seen.
+        apply_text_fields(edit)
+        # Set outright: a field with its own stylesheet doesn't inherit the
+        # dialog's font size.
+        edit.setFont(self.font())
         edit.textChanged.connect(self._validate)
 
         button = QPushButton("Browse…")

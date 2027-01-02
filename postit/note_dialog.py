@@ -21,20 +21,20 @@ from PyQt6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from windowchrome import apply_frame, apply_menus, apply_scrollbars, close_markdown_windows
+from windowchrome import (
+    apply_frame,
+    apply_menus,
+    apply_scrollbars,
+    apply_text_fields,
+    close_markdown_windows,
+)
 
 from . import APP_NAME, UI_POINT_SIZE, messages
 from .config import CONFIG_PATH, load_settings, problem
 from .help import show_user_guide
 from .note import TemplateNotFound, latest_note, read_note, rewrite_note, write_note
 from .settings_dialog import SettingsDialog
-from .style import (
-    BUTTON_STYLE,
-    PRIMARY_BUTTON_STYLE,
-    SCROLLBAR_HANDLE,
-    field_background,
-    field_border,
-)
+from .style import BUTTON_STYLE, PRIMARY_BUTTON_STYLE, SCROLLBAR_HANDLE, field_background
 
 # The note is set larger than the UI around it, and in the desktop's fixed-width
 # face. Monospace faces read a shade smaller than a proportional one at the same
@@ -82,18 +82,17 @@ class NoteDialog(QDialog):
         font = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont)
         font.setPointSize(NOTE_POINT_SIZE)
         self._text_edit.setFont(font)
+        # windowchrome's shared field look (`../windowchrome/README.md` §15), but
+        # on this app's own darker background, which suits so large an area.
         background = field_background()
-        self._text_edit.setStyleSheet(
-            f"background-color: {background.name()}; border: 1px solid {field_border()};"
-        )
+        apply_text_fields(self._text_edit, base=background)
         self._text_edit.setLineWrapMode(QPlainTextEdit.LineWrapMode.WidgetWidth)
         # Scroll bars at twice the desktop's own thickness, so they are easier
-        # to grab with the mouse. Styled through the edit's own scroll bar
-        # children, so the edit itself keeps its native rendering — and handed
-        # the field's background, since that is not the palette's Base the
-        # library would otherwise assume and the groove would read as a darker
-        # stripe against the field. The handle is pinned to the GTK theme's
-        # gray, as in the other apps. See `../windowchrome/README.md` §9.
+        # to grab with the mouse. Handed the field's background, since that is
+        # not the palette's Base the library would otherwise assume and the
+        # groove would read as a darker stripe against the field. The
+        # handle is pinned to the GTK theme's gray, as in the other apps. See
+        # `../windowchrome/README.md` §9.
         apply_scrollbars(self._text_edit, background, SCROLLBAR_HANDLE)
 
         buttons = QDialogButtonBox(
